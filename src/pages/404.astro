@@ -1,0 +1,32 @@
+---
+import EpisodeList from '../components/EpisodeList.astro';
+import Base from '../layouts/Base.astro';
+import { getEpisodes } from '../lib/content';
+import { href, paths } from '../lib/urls';
+import { site } from '../site.config';
+
+const episodes = await getEpisodes();
+---
+
+<Base title="Page not found" description={`There is no page at this address on ${site.title}.`} noindex canonical={false}>
+  <div class="crate">
+    <div class="wrap">
+      <div class="split">
+        <h1 class="split__title">Page not found</h1>
+        <div class="prose">
+          <p>There is no page at this address. It may have moved, or the link may have a mistake in it. Go to the <a href={href(paths.home())}>home page</a> or look through <a href={href(paths.episodes())}>all episodes</a>.</p>
+        </div>
+      </div>
+      {
+        episodes.length > 0 && (
+          <section class="missing" aria-labelledby="latest-title">
+            <div class="crate__head">
+              <h2 id="latest-title">Latest episodes</h2>
+            </div>
+            <EpisodeList episodes={episodes.slice(0, 3)} />
+          </section>
+        )
+      }
+    </div>
+  </div>
+</Base>

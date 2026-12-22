@@ -1,0 +1,60 @@
+---
+/** Episodes as rows, newest first. The number has a column of its own, until there are seasons to go with it. */
+import { Image } from 'astro:assets';
+import { minutes } from '../lib/clock';
+import { dateOf, type Episode, hasSeasons } from '../lib/content';
+import { guestLine, seasonLine } from '../lib/episode';
+import { showArtwork } from '../lib/pictures';
+import { isoDay } from '../lib/text';
+import { href, paths } from '../lib/urls';
+
+interface Props {
+  episodes: Episode[];
+  /** The level of the titles: 3 under a heading, 2 straight under the page's title. */
+  level?: 2 | 3;
+}
+
+const { episodes, level = 3 } = Astro.props;
+const Title = `h${level}` as const;
+const seasons = await hasSeasons();
+const numbered = !seasons && episodes.some(({ data }) => data.type === 'full' && data.number !== undefined);
+const artwork = showArtwork();
+---
+
+<ol class:list={['eps', !numbered && 'eps--plain']}>
+  {
+    episodes.map((episode) => {
+      const { data } = episode;
+      const cover = data.cover ?? artwork;
+      const season = seasons && seasonLine(data);
+      const guests = guestLine(data);
+      return (
+        <li class="ep">
+          {cover ? (
+            <Image class="ep__art" src={cover} alt="" width={88} height={88} fit="cover" densities={[1, 2]} />
+          ) : (
+            <svg class="ep__art" viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="100" fill="var(--color-vinyl)" />
+              <circle cx="100" cy="100" r="33" fill="var(--color-gold)" />
+              <circle cx="100" cy="100" r="6" fill="var(--color-vinyl)" />
+            </svg>
+          )}
+          {numbered && <span class="ep__no num">{data.type === 'full' && data.number}</span>}
+          <div>
+            <Title>
+              <a href={href(paths.episode(episode))}>{data.title}</a>
+            </Title>
+            {season && <p class="ep__season num">{season}</p>}
+            {guests && <p class="ep__guest">{guests}</p>}
+          </div>
+          <p class="ep__meta num">
+            <span>
+              <time datetime={isoDay(data.pubDate)}>{dateOf(episode, { short: true })}</time>
+            </span>
+            <span>{minutes(data.duration)}</span>
+          </p>
+        </li>
+      );
+    })
+  }
+</ol>

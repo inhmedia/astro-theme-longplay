@@ -1,0 +1,54 @@
+---
+/**
+ * A record half out of its sleeve. Its bands are the episode's chapters: each
+ * one is as wide as the chapter is long, with a gap where one ends.
+ */
+import { Image } from 'astro:assets';
+import type { Episode } from '../lib/content';
+import { spokenName } from '../lib/episode';
+import { showArtwork } from '../lib/pictures';
+import { bands } from '../lib/record';
+import { site } from '../site.config';
+
+interface Props {
+  episode: Episode;
+}
+
+const { data } = Astro.props.episode;
+const sleeve = data.cover ?? showArtwork();
+const alt = data.cover ? (data.coverAlt ?? `Cover of ${spokenName(data)}`) : `Cover of ${site.title}`;
+const grooves = bands(data.chapters, data.duration).flat();
+---
+
+<div class:list={['record', !sleeve && 'record--bare']}>
+  <svg class="record__disc" viewBox="0 0 200 200" aria-hidden="true">
+    <circle cx="100" cy="100" r="100" fill="var(--color-vinyl)"></circle>
+    <g fill="none" stroke="var(--color-groove)" stroke-width="0.5">
+      {grooves.map((r) => <circle cx="100" cy="100" r={r.toFixed(2)} />)}
+    </g>
+    <path class="record__light" d="M100 100L58 12a98 98 0 0 1 27-9zM100 100l42 88a98 98 0 0 1-27 9z" fill="var(--color-groove)"></path>
+    <circle cx="100" cy="100" r="33" fill="var(--color-pink)"></circle>
+    <path d="M67 100a33 33 0 0 1 66 0z" fill="var(--color-wine-3)"></path>
+    <circle cx="100" cy="100" r="3" fill="var(--color-wine)"></circle>
+    {
+      data.number !== undefined && (
+        <text x="100" y="89" text-anchor="middle" font-family="var(--font-display)" font-size="13" fill="var(--color-pink)">
+          {data.number}
+        </text>
+      )
+    }
+    <text x="100" y="117" text-anchor="middle" font-family="var(--font-body)" font-size="6.5" fill="var(--color-ink)" data-side>Side A</text>
+  </svg>
+  {
+    sleeve && (
+      <Image
+        class="record__sleeve"
+        src={sleeve}
+        alt={alt}
+        widths={[320, 480, 640, 960, 1200].filter((width) => width <= sleeve.width)}
+        sizes="(min-width: 100rem) 560px, (min-width: 62rem) 36vw, 75vw"
+        priority
+      />
+    )
+  }
+</div>

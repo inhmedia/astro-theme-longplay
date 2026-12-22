@@ -1,0 +1,35 @@
+{
+  "name": "longplay",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Longplay: a free Astro theme for podcasts, by PixelRaider.",
+  "license": "MIT",
+  "author": "PixelRaider (Ian Howells)",
+  "homepage": "https://pixelraider.com/themes/longplay/",
+  "keywords": ["astro", "astro-theme", "podcast", "podcast-website", "rss", "transcripts", "audio"],
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "art": "node scripts/generate-art.mjs",
+    "audio": "node scripts/generate-audio.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.5.0",
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

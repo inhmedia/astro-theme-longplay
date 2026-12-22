@@ -1,0 +1,11 @@
+---
+/** One line: the owner, the footer links and the theme credit (removable in site.config.ts). */
+import { href } from '../lib/urls';
+import { site } from '../site.config';
+---
+
+<footer class="foot wrap">
+  <span>© {new Date().getFullYear()} {site.podcast.owner.name}</span>
+  {site.footer.map((link) => <a href={href(link.href)}>{link.label}</a>)}
+  {site.credit && <a href="https://pixelraider.com/themes/longplay/" rel="nofollow">Theme: Longplay by PixelRaider</a>}
+</footer>

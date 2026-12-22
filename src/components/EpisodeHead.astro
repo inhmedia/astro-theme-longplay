@@ -1,0 +1,54 @@
+---
+/** An episode with its record and player: the top of the home page, and of the episode's own page. */
+import { isRemote } from '../lib/audio';
+import { audioOf, dateOf, type Episode } from '../lib/content';
+import { spoken } from '../lib/clock';
+import { byline } from '../lib/episode';
+import { href, paths } from '../lib/urls';
+import { site } from '../site.config';
+import Player from './Player.astro';
+import Record from './Record.astro';
+
+interface Props {
+  episode: Episode;
+  /** On the episode's own page the title is the H1, and the links go to parts of the page. */
+  own?: boolean;
+}
+
+const { episode, own = false } = Astro.props;
+const { data } = episode;
+const page = href(paths.episode(episode));
+const audio = audioOf(episode);
+const meta = byline(data, { date: dateOf(episode, { year: own }), length: spoken(data.duration), explicit: data.explicit ?? site.podcast.explicit });
+const to = own ? '' : page;
+// Browsers save a `download` link only from the same site. Any other opens, so it gets a tab of its own and the audio here plays on.
+---
+
+<section class="latest wrap" id="latest" aria-labelledby="latest-title" data-player={page}>
+  <Record episode={episode} />
+  <div>
+    {
+      own ? (
+        <h1 class="latest__title" id="latest-title">
+          {data.heading ?? data.title}
+        </h1>
+      ) : (
+        <h2 class="latest__title" id="latest-title">
+          <a href={page}>{data.title}</a>
+        </h2>
+      )
+    }
+    <p class="latest__text">{data.description}</p>
+    <p class="latest__meta num">{meta}</p>
+    <Player episode={episode} />
+    <p class="latest__links">
+      {data.transcript && <a href={`${to}#transcript`}>Read the transcript</a>}
+      {episode.body?.trim() && <a href={`${to}#notes`}>Show notes</a>}
+      <a href={audio.src} {...(isRemote(audio.src) ? { target: '_blank' } : { download: true })}>Download {audio.format}</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import '../scripts/player.ts';
+</script>

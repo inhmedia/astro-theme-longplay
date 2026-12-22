@@ -1,0 +1,42 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import '../styles/components.css';
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Masthead from '../components/Masthead.astro';
+import Seo, { type Props as SeoProps } from '../components/Seo.astro';
+import { href } from '../lib/urls';
+import { site } from '../site.config';
+
+interface Props extends SeoProps {
+  /** Home page: the show's name fills the width and is the H1. */
+  home?: boolean;
+  /** The words of the skip link. */
+  skip?: string;
+}
+
+const { home = false, skip = 'Skip to content', ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-caprasimo" preload />
+    <Font cssVariable="--font-hanken-grotesk" preload />
+    <Seo {...seo} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <meta name="generator" content={Astro.generator} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{skip}</a>
+    <Masthead home={home} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,44 @@
+---
+/** Where to follow the show, and who hosts it. */
+import { href } from '../lib/urls';
+import { site } from '../site.config';
+
+interface Props {
+  /** Show all of each host's bio, for the About page. */
+  full?: boolean;
+}
+
+const { full = false } = Astro.props;
+---
+
+{
+  (site.follow.length > 0 || site.hosts.length > 0) && (
+    <section class="follow">
+      <div class="wrap follow__grid">
+        {site.follow.length > 0 && (
+          <div id="follow">
+            <h2>Follow the show</h2>
+            <ul class="apps">
+              {site.follow.map((link) => (
+                <li>
+                  <a href={href(link.href)}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        {site.hosts.length > 0 && (
+          <div class="hosts" id="hosts">
+            <h2>{site.hosts.length > 1 ? 'Your hosts' : 'Your host'}</h2>
+            {site.hosts.map((host) => (
+              <div>
+                <h3>{host.url ? <a href={host.url}>{host.name}</a> : host.name}</h3>
+                <p>{[host.bio, full && host.more].filter(Boolean).join(' ')}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

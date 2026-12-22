@@ -1,0 +1,66 @@
+/*
+ * Longplay design tokens.
+ *
+ * Every color, font, size and space in the theme comes from this file.
+ * Change a token here and the whole site follows. In the Astro version,
+ * `npm run art` reads the colors too, to draw the demo covers.
+ */
+
+:root {
+  /* ── Wine: the page ────────────────────────────────────────── */
+  --color-wine: oklch(27% 0.085 14);
+  --color-wine-2: oklch(33% 0.095 14); /* the line being heard */
+  --color-wine-3: oklch(43% 0.1 14); /* rules, and the unplayed part of the bar */
+
+  /* ── Pink: text on wine, and behind the episode list ──────── */
+  --color-pink: oklch(89% 0.05 16);
+  --color-pink-2: oklch(84% 0.065 16); /* a list row under the pointer */
+  --color-pink-dim: oklch(78% 0.055 16); /* quieter text on wine */
+
+  /* ── Gold: the play button, what's playing, the follow band ── */
+  --color-gold: oklch(79% 0.145 74);
+  --color-gold-2: oklch(84% 0.135 78);
+
+  /* ── Ink: text on pink and gold ────────────────────────────── */
+  --color-ink: oklch(19% 0.045 14);
+  --color-ink-soft: oklch(38% 0.07 14);
+
+  /* ── The record, and one more color for the demo covers ────── */
+  --color-vinyl: oklch(15% 0.02 14);
+  --color-groove: oklch(33% 0.03 14);
+  --color-sea: oklch(52% 0.085 205);
+
+  /* ── Type ──────────────────────────────────────────────────── */
+  /* --font-caprasimo and --font-hanken-grotesk are set with the font files. */
+  --font-display: var(--font-caprasimo), "Cooper Black", Georgia, serif;
+  --font-body: var(--font-hanken-grotesk), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* code only */
+
+  --text-sm: 0.9375rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: clamp(2rem, 1.3rem + 2.6vw, 3.25rem);
+  --text-follow: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem);
+  /* The show's name on the home page: the size at which 16 letters fill the
+     width, then the smallest and largest it gets. A longer name is set smaller.
+     Lower the first one if a wider font makes the name wrap. */
+  --text-mast: 10.2vw;
+  --text-mast-min: 3.4rem;
+  --text-mast-max: 10.2rem;
+
+  /* ── Space ─────────────────────────────────────────────────── */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+
+  /* ── Motion ────────────────────────────────────────────────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-short: 140ms;
+}

@@ -1,0 +1,29 @@
+---
+/** The play button with the chapter and the clock beside it. It's in the player, and beside the transcript. */
+import { clock } from '../lib/clock';
+import type { Episode } from '../lib/content';
+import { spokenName } from '../lib/episode';
+import { spans } from '../lib/record';
+
+interface Props {
+  episode: Episode;
+  /** The player at the top: screen readers hear its status, and it has room for a longer message. */
+  live?: boolean;
+}
+
+const { live = false } = Astro.props;
+const error = live ? 'The audio didn’t load. Check your connection and press play again.' : 'The audio didn’t load.';
+const { data } = Astro.props.episode;
+const name = spokenName(data);
+const pieces = spans(data.chapters, data.duration);
+---
+
+<button class="play" type="button" aria-label={`Play ${name}`} data-play={`Play ${name}`} data-pause={`Pause ${name}`}>
+  <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l14 8-14 8z" fill="currentColor"></path></svg>
+  <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor"></path></svg>
+</button>
+<div class="player__now">
+  {pieces.some((piece) => piece.title) && <strong data-now>{pieces[0].title}</strong>}
+  <span class="player__status" role={live ? 'status' : undefined} data-loading="Loading" data-error={error}></span>
+  <span class="player__clock num"><span data-clock>0:00</span> of <span data-total>{clock(data.duration)}</span></span>
+</div>

@@ -1,0 +1,46 @@
+---
+/** The show's name and the header links. On the home page the name is the H1 and fills the width. */
+import { homeParts } from '../lib/content';
+import { href } from '../lib/urls';
+import { site } from '../site.config';
+
+interface Props {
+  home?: boolean;
+}
+
+const { home = false } = Astro.props;
+const parts = await homeParts();
+const links = site.nav.filter(({ href }) => !href.startsWith('/#') || parts.has(href.slice(2)));
+const here = Astro.url.pathname;
+
+// The name is sized by its length, so a longer or shorter one also fits. See .mast__name.
+const size = `--chars:${[...site.title].length};--word:${Math.max(...site.title.split(/\s+/).map((word) => [...word].length))}`;
+---
+
+<header class:list={['mast', !home && 'mast--inner', 'wrap']}>
+  {
+    home ? (
+      <h1 class="mast__name" style={size}>
+        <a href={href('/')}>{site.title}</a>
+      </h1>
+    ) : (
+      <p class="mast__name">
+        <a href={href('/')}>{site.title}</a>
+      </p>
+    )
+  }
+  <div class="mast__row">
+    {home && site.tagline && <p class="mast__line">{site.tagline}</p>}
+    {
+      links.length > 0 && (
+        <nav class="mast__nav" aria-label="Main">
+          {links.map((link) => (
+            <a href={href(link.href)} aria-current={href(link.href) === here ? 'page' : undefined}>
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      )
+    }
+  </div>
+</header>

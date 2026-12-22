@@ -1,0 +1,29 @@
+---
+import type { Page } from 'astro';
+
+interface Props {
+  page: Page<unknown>;
+}
+
+const { page } = Astro.props;
+---
+
+{
+  page.lastPage > 1 && (
+    <nav class="pages num" aria-label="Pages">
+      {page.url.prev && (
+        <a href={page.url.prev} rel="prev">
+          Newer episodes
+        </a>
+      )}
+      <p>
+        Page {page.currentPage} of {page.lastPage}
+      </p>
+      {page.url.next && (
+        <a href={page.url.next} rel="next">
+          Older episodes
+        </a>
+      )}
+    </nav>
+  )
+}

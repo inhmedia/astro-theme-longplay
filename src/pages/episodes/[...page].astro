@@ -1,0 +1,39 @@
+---
+/** Every episode, newest first. */
+import type { GetStaticPaths, Page } from 'astro';
+import EpisodeList from '../../components/EpisodeList.astro';
+import Pagination from '../../components/Pagination.astro';
+import Base from '../../layouts/Base.astro';
+import { type Episode, getEpisodes } from '../../lib/content';
+import { paths } from '../../lib/urls';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async ({ paginate }) => paginate(await getEpisodes(), { pageSize: site.episodesPerPage })) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page<Episode>;
+}
+
+const { page } = Astro.props;
+const number = page.currentPage > 1 ? `, page ${page.currentPage}` : '';
+---
+
+<Base
+  title={`Episodes${number}`}
+  description={`Every episode of ${site.title}, newest first${number}.`}
+  pageType="CollectionPage"
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: 'Episodes', path: paths.episodes() },
+  ]}
+>
+  <div class="crate">
+    <div class="wrap">
+      <div class="crate__head">
+        <h1>Episodes{number}</h1>
+      </div>
+      {page.data.length > 0 ? <EpisodeList episodes={page.data} level={2} /> : <p>No episodes yet. New episodes will be listed here.</p>}
+      <Pagination page={page} />
+    </div>
+  </div>
+</Base>

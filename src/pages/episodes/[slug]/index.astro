@@ -1,0 +1,125 @@
+---
+/** An episode: the player, show notes, guests, the full transcript, and the episodes on either side. */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Controls from '../../../components/Controls.astro';
+import EpisodeHead from '../../../components/EpisodeHead.astro';
+import EpisodeList from '../../../components/EpisodeList.astro';
+import Follow from '../../../components/Follow.astro';
+import Lines from '../../../components/Lines.astro';
+import Base from '../../../layouts/Base.astro';
+import { audioOf, type Episode, getEpisodes, transcriptOf } from '../../../lib/content';
+import { href, paths } from '../../../lib/urls';
+import { byChapter } from '../../../lib/vtt';
+import { site } from '../../../site.config';
+
+export const getStaticPaths = (async () => {
+  const episodes = await getEpisodes();
+  return episodes.map((episode, i) => ({
+    params: { slug: episode.id },
+    props: { episode, next: episodes[i - 1], previous: episodes[i + 1], count: episodes.length },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  episode: Episode;
+  next?: Episode;
+  previous?: Episode;
+  count: number;
+}
+
+const { episode, next, previous, count } = Astro.props;
+const { data } = episode;
+const { Content } = await render(episode);
+const hasNotes = Boolean(episode.body?.trim());
+const parts = byChapter(transcriptOf(episode), data.chapters);
+const audio = audioOf(episode).src;
+const around = [next, previous].filter((other) => other !== undefined);
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  noindex={data.noindex}
+  episode={episode}
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: 'Episodes', path: paths.episodes() },
+    { name: data.title, path: paths.episode(episode) },
+  ]}
+>
+  <EpisodeHead episode={episode} own />
+
+  {
+    (hasNotes || data.guests.length > 0) && (
+      <div class="crate">
+        <div class="wrap split">
+          {hasNotes && (
+            <>
+              <h2 class="split__title" id="notes">
+                Show notes
+              </h2>
+              <div class="prose">
+                <Content />
+              </div>
+            </>
+          )}
+          {data.guests.length > 0 && (
+            <div class="guests">
+              <h2>{data.guests.length > 1 ? 'Guests' : 'Guest'}</h2>
+              {data.guests.map((guest) => (
+                <div>
+                  <h3>{guest.url ? <a href={guest.url}>{guest.name}</a> : guest.name}</h3>
+                  {guest.role && <p>{guest.role.charAt(0).toUpperCase() + guest.role.slice(1)}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  {
+    data.transcript && (
+      <section class="script script--full wrap" id="transcript" aria-labelledby="sc-title">
+        <div class="script__intro">
+          <h2 id="sc-title">Transcript</h2>
+          <p>
+            Click a line to hear it from there. <span class="script__pause">Click it again to pause.</span>
+          </p>
+          <a href={href(data.transcript)} download>
+            Download the transcript
+          </a>
+          <div class="script__player">
+            <Controls episode={episode} />
+          </div>
+        </div>
+        <div>
+          {parts.map(({ title, turns }) => (
+            <>
+              {title && <h3 class="script__chapter">{title}</h3>}
+              <Lines lines={turns} audio={audio} />
+            </>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    around.length > 0 && (
+      <section class="crate" aria-labelledby="around-title">
+        <div class="wrap">
+          <div class="crate__head">
+            <h2 id="around-title">{around.length > 1 ? 'Next and previous episodes' : next ? 'Next episode' : 'Previous episode'}</h2>
+            <a href={href(paths.episodes())}>All {count} episodes</a>
+          </div>
+          <EpisodeList episodes={around} />
+        </div>
+      </section>
+    )
+  }
+
+  <Follow />
+</Base>

@@ -1,0 +1,253 @@
+/*
+ * Longplay component styles, in the order they appear on the home page, then
+ * the parts that only other pages have. Every value is a token from tokens.css.
+ */
+
+/* ── Masthead ─────────────────────────────────────────────────────────── */
+.mast { padding-block: var(--space-lg) var(--space-xl); }
+/*
+ * The name fills one line of a wide screen, however long it is. The page sets
+ * --chars and --word, the length of the name and of its longest word: the first
+ * sizes the line, and the second keeps any one word from being wider than a phone.
+ */
+.mast__name { font-family: var(--font-display); font-size: min(clamp(var(--text-mast-min), min(var(--text-mast), var(--text-mast) * 16 / var(--chars)), var(--text-mast-max)), (100vw - 2 * var(--gutter)) / var(--word) / 0.64); line-height: 0.92; letter-spacing: -0.03em; }
+.mast__name a { text-decoration: none; }
+.mast__row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm) var(--space-xl); margin-top: var(--space-md); }
+.mast__line { color: var(--color-pink-dim); }
+.mast__nav { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+.mast__nav a { white-space: nowrap; font-weight: 600; text-decoration: none; padding-block: var(--space-xs); border-bottom: 2px solid transparent; }
+.mast__nav a:hover, .mast__nav a[aria-current] { border-bottom-color: var(--color-gold); }
+.mast__nav a:active { color: var(--color-gold); }
+/* On other pages the name is smaller and shares a line with the links. */
+.mast--inner { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-xl); }
+.mast--inner .mast__name { font-size: var(--text-2xl); line-height: 1; letter-spacing: -0.02em; min-width: 0; overflow-wrap: anywhere; }
+
+/* ── The episode at the top: record, text and player ──────────────────── */
+.latest { display: grid; gap: var(--space-xl); padding-bottom: var(--space-3xl); }
+.latest > * { min-width: 0; }
+.record { position: relative; width: 82%; aspect-ratio: 1; }
+.record__disc { position: absolute; inset: 2.5% 0 2.5% auto; right: -21%; width: 95%; height: 95%; max-width: none; border-radius: 50%; animation: spin 3.6s linear infinite; animation-play-state: paused; }
+.is-sounding .record__disc { animation-play-state: running; }
+/* Grooves look the same from every side, so light on the vinyl shows that it turns. */
+.record__light { opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
+.is-sounding .record__light { opacity: 0.55; }
+.record__sleeve { position: relative; width: 100%; height: 100%; object-fit: cover; }
+/* With no cover the whole record shows. */
+.record--bare .record__disc { inset: 0; width: 100%; height: 100%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.latest__title { font-size: var(--text-2xl); }
+.latest__title a { text-decoration: none; }
+.latest__title a:hover { color: var(--color-gold-2); }
+.latest__title a:active { color: var(--color-gold); }
+.latest__text { margin-top: var(--space-md); max-width: 52ch; }
+.latest__meta { margin-top: var(--space-sm); color: var(--color-pink-dim); font-size: var(--text-sm); }
+.latest__links { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); margin-top: var(--space-lg); }
+.latest__links a { white-space: nowrap; }
+.latest__links a:hover { color: var(--color-gold-2); }
+.latest__links a:active { color: var(--color-gold); }
+
+.player { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: var(--space-lg); }
+/*
+ * The browser's own player, until the script runs. It takes up as much room as
+ * the button and the bar that replace it, so nothing below them moves.
+ */
+.player__native { display: block; width: 100%; height: 3.375rem; margin-block: calc((4.5rem + var(--space-md) + 0.625rem - 3.375rem) / 2); }
+.player__top, .bands { display: none; }
+.has-player .player__native { display: none; }
+.has-player :is(.player__top, .bands) { display: flex; }
+.player__top { flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-md); }
+.play { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--color-gold); color: var(--color-ink); display: grid; place-items: center; transition: background-color var(--dur-short) var(--ease-out); }
+.play:hover { background: var(--color-gold-2); }
+.play:active { transform: translateY(2px); }
+.play:focus-visible { border-radius: 50%; }
+.play svg { width: 1.75rem; height: 1.75rem; }
+.play .i-pause, .is-playing .play .i-play { display: none; }
+.is-playing .play .i-pause { display: block; }
+.player__now { min-width: 0; flex: 1 1 7rem; }
+/* Two lines and the clock are no taller than the button, so a longer chapter name moves nothing. */
+.player__now strong { display: block; font-weight: 600; line-height: 1.3; padding-block: 0.125em; }
+.player__now strong:empty { display: none; }
+.player__clock, .player__status { font-size: var(--text-sm); }
+.player__clock { color: var(--color-pink-dim); }
+.player__status { color: var(--color-gold-2); }
+/* A message takes the place of the clock. Beside the transcript it fits on one line, so the bar keeps its height. */
+.player__status:not(:empty) + .player__clock { display: none; }
+/* Back and forward appear once there's something to go back to. */
+.player__jumps { display: flex; gap: var(--space-2xs); visibility: hidden; }
+.is-started .player__jumps { visibility: visible; }
+.jump { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 50%; }
+.jump:hover { color: var(--color-gold-2); }
+.jump:active { color: var(--color-gold); transform: translateY(2px); }
+.jump:focus-visible { border-radius: 50%; outline-offset: 0; }
+.jump svg { width: 2rem; height: 2rem; }
+.bands { position: relative; gap: 3px; margin-top: var(--space-md); }
+.bands span { flex: var(--len) 0 0; height: 0.625rem; background: var(--color-wine-3); position: relative; overflow: hidden; }
+.bands span:first-of-type { border-radius: 5px 0 0 5px; }
+.bands span:last-of-type { border-radius: 0 5px 5px 0; }
+.bands span:only-of-type { border-radius: 5px; }
+.bands i { position: absolute; inset: 0; background: var(--color-gold); transform-origin: left; transform: scaleX(var(--fill, 0)); }
+/* A native slider over the bands. It's taller than they are, so it's easy to touch, and half a thumb wider at each end, so the thumb sits on the time. */
+.seek { position: absolute; top: 50%; left: -0.5rem; width: calc(100% + 1rem); height: 2.25rem; margin: -1.125rem 0 0; appearance: none; background: none; cursor: pointer; }
+.seek::-webkit-slider-runnable-track { height: 2.25rem; background: none; }
+.seek::-webkit-slider-thumb { appearance: none; width: 1rem; height: 1rem; margin-top: 0.625rem; border-radius: 50%; background: var(--color-pink); opacity: 0; }
+.seek::-moz-range-thumb { width: 1rem; height: 1rem; border: 0; border-radius: 50%; background: var(--color-pink); opacity: 0; }
+.seek:is(:hover, :active, :focus-visible)::-webkit-slider-thumb { opacity: 1; }
+.seek:is(:hover, :active, :focus-visible)::-moz-range-thumb { opacity: 1; }
+.seek:focus-visible { outline-offset: -4px; }
+
+.sides { display: grid; gap: 0 var(--space-xl); margin-top: var(--space-lg); }
+.side { min-width: 0; }
+.side__name { font-family: var(--font-display); font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
+.side + .side { margin-top: var(--space-lg); }
+.track { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-md); width: 100%; text-decoration: none; padding: 0.55rem 0; border-top: 1px solid var(--color-wine-3); }
+.track:hover { color: var(--color-gold-2); }
+.track:active { color: var(--color-gold); }
+.track[aria-current="true"] { color: var(--color-gold); font-weight: 600; }
+.player__note { margin-top: var(--space-md); color: var(--color-pink-dim); font-size: var(--text-sm); }
+
+/* ── Episode lists ────────────────────────────────────────────────────── */
+.crate { background: var(--color-pink); color: var(--color-ink); padding-block: var(--space-2xl) var(--space-3xl); }
+.crate :focus-visible { outline-color: var(--color-wine); }
+.crate ::selection { background: var(--color-wine); color: var(--color-pink); }
+.crate + .crate { padding-top: 0; }
+/* On a short page the pink goes down to the footer. */
+main > .crate:last-child { flex: 1; }
+.crate__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
+.crate__head :is(h1, h2) { font-size: var(--text-2xl); }
+.crate__head a { white-space: nowrap; font-weight: 600; }
+.crate__head a:hover, .pages a:hover { color: var(--color-wine-3); }
+.crate__head a:active, .pages a:active { color: var(--color-wine); }
+.ep { position: relative; display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: var(--space-md); align-items: center; padding-block: var(--space-md); border-top: 2px solid var(--color-ink); }
+.ep:last-child { border-bottom: 2px solid var(--color-ink); }
+.ep:hover { background: var(--color-pink-2); }
+.ep:active { background: var(--color-pink); }
+/* The cover is beside both the text and the date, so they stay together. */
+.ep__art { grid-row: span 2; width: 4.5rem; height: 4.5rem; object-fit: cover; }
+.ep h3, .ep h2 { font-size: var(--text-lg); line-height: 1.15; }
+.ep :is(h2, h3) a { text-decoration: none; }
+.ep :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; }
+.ep__season { font-size: var(--text-sm); font-weight: 600; }
+.ep__guest { color: var(--color-ink-soft); font-size: var(--text-sm); }
+.ep__meta { grid-column: 2; display: flex; gap: var(--space-md); color: var(--color-ink-soft); font-size: var(--text-sm); }
+
+/* ── Transcripts ──────────────────────────────────────────────────────── */
+.script { padding-block: var(--space-3xl); display: grid; gap: var(--space-xl); }
+.script > * { min-width: 0; }
+.script h2 { font-size: var(--text-2xl); }
+.script__intro p { margin-top: var(--space-md); max-width: 38ch; }
+.script__intro a { display: inline-block; margin-top: var(--space-md); font-weight: 600; }
+.script__intro a:hover { color: var(--color-gold-2); }
+.script__intro a:active { color: var(--color-gold); }
+/* Only the player can pause. Without it, a line leads to the audio file. */
+body:not(.has-player) .script__pause { display: none; }
+/* The button beside the transcript. On a narrow screen it stays at the top while the lines go by. */
+.script__player { display: none; }
+.has-player .script__player { display: flex; align-items: center; gap: var(--space-md); }
+.script__player .play { width: 3rem; height: 3rem; }
+.script__player .play svg { width: 1.25rem; height: 1.25rem; }
+/* One line, so a longer name doesn't push the transcript down while someone reads it. */
+.script__player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.script__chapter { font-size: var(--text-xl); line-height: 1.15; margin-block: var(--space-xl) var(--space-sm); }
+.script__chapter:first-child { margin-top: 0; }
+.script .line { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: var(--space-md); padding: var(--space-sm) var(--space-md); margin-inline: calc(var(--space-md) * -1); border-radius: 6px; }
+.has-player .script .line { cursor: pointer; }
+.has-player .script .line:hover { background: var(--color-wine-2); }
+.script .line time { color: var(--color-pink-dim); font-size: var(--text-sm); padding-top: 0.2rem; }
+.script .line time a { display: block; padding-block: var(--space-xs); margin-block: calc(var(--space-xs) * -1); text-decoration: none; }
+.script .line p { font-size: var(--text-lg); line-height: 1.45; }
+.script .line b { display: block; font-size: var(--text-sm); font-weight: 600; color: var(--color-pink-dim); }
+.script .line.is-now { background: var(--color-wine-2); }
+.script .line.is-now p { color: var(--color-gold-2); }
+
+/* ── Follow and hosts ─────────────────────────────────────────────────── */
+.follow { background: var(--color-gold); color: var(--color-ink); padding-block: var(--space-2xl); }
+.follow :focus-visible { outline-color: var(--color-wine); }
+.follow ::selection { background: var(--color-wine); color: var(--color-pink); }
+.follow__grid { display: grid; gap: var(--space-2xl); }
+.follow__grid > * { min-width: 0; }
+.follow__grid > :only-child { grid-column: 1 / -1; }
+.follow h2 { font-size: var(--text-xl); margin-bottom: var(--space-md); }
+.apps a { font-family: var(--font-display); font-size: var(--text-follow); line-height: 1.25; text-decoration: none; }
+.apps a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+.apps a:active { color: var(--color-wine-3); }
+.hosts { display: grid; gap: var(--space-lg); align-content: start; }
+.hosts h3 { font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
+.hosts h3 a:hover { color: var(--color-wine-3); }
+.hosts h3 a:active { color: var(--color-wine); }
+.hosts p { max-width: 46ch; }
+
+/* ── Footer ───────────────────────────────────────────────────────────── */
+.foot { padding-block: var(--space-lg); color: var(--color-pink-dim); font-size: var(--text-sm); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg); }
+.foot a { white-space: nowrap; }
+.foot a:hover { color: var(--color-pink); }
+.foot a:active { color: var(--color-gold); }
+
+/* ── Pages with a heading beside their text ───────────────────────────── */
+.split { display: grid; gap: var(--space-lg); }
+.split > * { min-width: 0; }
+.split__title { font-size: var(--text-2xl); }
+.guests { display: grid; gap: var(--space-sm); align-content: start; }
+.prose + .guests { margin-top: var(--space-md); }
+.guests h2 { font-size: var(--text-xl); }
+.guests h3 { font-size: var(--text-lg); margin-bottom: var(--space-2xs); }
+.guests p { color: var(--color-ink-soft); }
+.guests h3 a:hover { color: var(--color-wine-3); }
+.guests h3 a:active { color: var(--color-wine); }
+
+/* Episodes under the text of the 404 page. */
+.missing { margin-top: var(--space-2xl); }
+
+/* ── The pages of a long list ─────────────────────────────────────────── */
+.pages { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-lg); }
+.pages a { white-space: nowrap; font-weight: 600; padding-block: var(--space-xs); }
+.pages p { color: var(--color-ink-soft); font-size: var(--text-sm); }
+
+@media (max-width: 22rem) {
+  .player__jumps { display: none; }
+  .is-started .player__jumps { display: flex; }
+}
+@media (min-width: 40rem) {
+  .sides { grid-template-columns: 1fr 1fr; }
+  .sides--one { grid-template-columns: 1fr; }
+  .side + .side { margin-top: 0; }
+  .ep { grid-template-columns: 5.5rem 3rem minmax(0, 1fr) minmax(5rem, max-content) 4rem; }
+  .eps--plain .ep { grid-template-columns: 5.5rem minmax(0, 1fr) minmax(5rem, max-content) 4rem; }
+  .ep__art { grid-row: auto; width: 5.5rem; height: 5.5rem; }
+  .ep__no { font-family: var(--font-display); font-size: var(--text-xl); }
+  .ep h3, .ep h2 { font-size: var(--text-xl); }
+  .ep__meta { display: contents; }
+  .ep__meta span { text-align: right; white-space: nowrap; }
+}
+@media (max-width: 39.99rem) { .ep__no { display: none; } }
+@media (max-width: 61.99rem) {
+  .script--full { display: block; }
+  .script--full .script__intro { display: contents; }
+  .script__player { position: sticky; top: 0; z-index: 1; margin: var(--space-lg) calc(var(--gutter) * -1) 0; padding: var(--space-xs) var(--gutter); background: var(--color-wine); border-bottom: 1px solid var(--color-wine-3); }
+  .script--full > :last-child { margin-top: var(--space-lg); }
+  .script--full .line a { scroll-margin-top: 6rem; }
+}
+@media (min-width: 62rem) {
+  .latest { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); gap: var(--space-2xl); align-items: start; }
+  .script { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: var(--space-2xl); }
+  .script--full .script__intro { position: sticky; top: var(--space-xl); align-self: start; }
+  .script__player { margin-top: var(--space-lg); }
+  .follow__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); }
+  .hosts { grid-template-columns: 1fr 1fr; }
+  .hosts h2 { grid-column: 1 / -1; margin-bottom: 0; }
+  /* The text sits beside its heading, with the guests under the heading. */
+  .split { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: var(--space-xl) var(--space-2xl); }
+  .split .prose { grid-area: 1 / 2 / span 2; }
+  .prose + .guests { margin-top: 0; }
+}
+@media (min-width: 62rem) and (max-width: 76rem) {
+  .sides { grid-template-columns: 1fr; }
+  .side + .side { margin-top: var(--space-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record__disc { animation: none; }
+  .is-sounding .record__light { opacity: 0; }
+  .play { transition: none; }
+  .play:active, .jump:active { transform: none; }
+}

@@ -1,0 +1,49 @@
+---
+/** Standalone pages from src/content/pages/ (About, Contact and so on), served at /{file name}/. */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Follow from '../components/Follow.astro';
+import Base from '../layouts/Base.astro';
+import type { Page } from '../lib/content';
+import { paths } from '../lib/urls';
+import { site } from '../site.config';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  for (const { id } of pages) {
+    if (['episodes', '404', 'index'].includes(id)) throw new Error(`The page "${id}" has the same address as a page of the theme. Rename it in src/content/pages/.`);
+    if (id.includes('/')) throw new Error(`The page "${id}" is in a subfolder. Move the file straight into src/content/pages/.`);
+  }
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const { data } = page;
+const { Content } = await render(page);
+---
+
+<Base
+  title={data.title}
+  description={data.description}
+  body={page.body}
+  noindex={data.noindex}
+  pageType={data.about ? 'AboutPage' : 'WebPage'}
+  breadcrumbs={[
+    { name: site.title, path: paths.home() },
+    { name: data.title, path: paths.page(page) },
+  ]}
+>
+  <div class="crate">
+    <div class="wrap split">
+      <h1 class="split__title">{data.heading ?? data.title}</h1>
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </div>
+  {data.hosts && <Follow full />}
+</Base>

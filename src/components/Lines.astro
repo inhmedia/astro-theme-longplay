@@ -1,0 +1,29 @@
+---
+/** Transcript paragraphs. Each time is a link that plays the episode from there. */
+import { clock, period } from '../lib/clock';
+import type { Line } from '../lib/content';
+
+interface Props {
+  lines: Line[];
+  /** The address of the audio file, for when there are no scripts. */
+  audio: string;
+  /** The line to light until the episode plays. */
+  lit?: number;
+}
+
+const { lines, audio, lit } = Astro.props;
+---
+
+{
+  lines.map(({ at, to, speaker, change, text }, i) => (
+    <div class:list={['line', i === lit && 'is-now']} data-at={at} data-to={to}>
+      <time class="num" datetime={period(at)}>
+        <a href={`${audio}#t=${at}`}>{clock(at)}</a>
+      </time>
+      <p>
+        {speaker && (change || speaker !== lines[i - 1]?.speaker) && <b>{speaker}</b>}
+        {text}
+      </p>
+    </div>
+  ))
+}

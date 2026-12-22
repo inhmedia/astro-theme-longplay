@@ -1,0 +1,66 @@
+---
+import EpisodeHead from '../components/EpisodeHead.astro';
+import EpisodeList from '../components/EpisodeList.astro';
+import Follow from '../components/Follow.astro';
+import Lines from '../components/Lines.astro';
+import Base from '../layouts/Base.astro';
+import { audioOf, getEpisodes, transcriptOf } from '../lib/content';
+import { spokenName } from '../lib/episode';
+import { href, paths } from '../lib/urls';
+import { excerpt } from '../lib/vtt';
+import { site } from '../site.config';
+
+/** Episodes under the latest one, and lines of its transcript. */
+const EARLIER = 6;
+const LINES = 4;
+
+const episodes = await getEpisodes();
+const [latest, ...earlier] = episodes;
+const lines = latest ? excerpt(transcriptOf(latest), latest.data.chapters, LINES) : [];
+---
+
+<Base title={site.homeTitle ?? site.title} description={site.description} home skip={latest && 'Skip to the latest episode'}>
+  {
+    latest ? (
+      <EpisodeHead episode={latest} />
+    ) : (
+      <section class="latest wrap">
+        <div>
+          <h2 class="latest__title">No episodes yet</h2>
+          <p class="latest__text">New episodes will be listed here.</p>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    earlier.length > 0 && (
+      <section class="crate" id="episodes" aria-labelledby="ep-title">
+        <div class="wrap">
+          <div class="crate__head">
+            <h2 id="ep-title">Earlier episodes</h2>
+            <a href={href(paths.episodes())}>All {episodes.length} episodes</a>
+          </div>
+          <EpisodeList episodes={earlier.slice(0, EARLIER)} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    lines.length > 0 && (
+      <section class="script wrap" id="transcripts" aria-labelledby="sc-title">
+        <div class="script__intro">
+          <h2 id="sc-title">Transcripts</h2>
+          {site.transcripts && <p>{site.transcripts}</p>}
+          <a href={`${href(paths.episode(latest))}#transcript`}>Open the {latest.data.type === 'full' && latest.data.number !== undefined ? `${spokenName(latest.data)} ` : ''}transcript</a>
+        </div>
+        <div>
+          <Lines lines={lines} audio={audioOf(latest).src} lit={1} />
+        </div>
+      </section>
+    )
+  }
+
+  <Follow />
+</Base>

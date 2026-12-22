@@ -1,0 +1,57 @@
+/*
+ * Longplay global styles: bare elements, helpers used everywhere, and the
+ * text of show notes and pages. Every value is a token from tokens.css.
+ */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; background: var(--color-wine); color: var(--color-pink); font: 400 var(--text-md)/1.55 var(--font-body); overflow-wrap: break-word; }
+main { flex: 1 0 auto; display: flex; flex-direction: column; }
+main:focus { outline: none; }
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 400; line-height: 1.04; letter-spacing: -0.012em; overflow-wrap: anywhere; min-width: 0; text-wrap: balance; }
+/* Caprasimo has one weight and no italic, so emphasis in a heading would be faked. */
+:is(h1, h2, h3, h4) :is(em, strong) { font-style: normal; font-weight: inherit; }
+:focus-visible { outline: 3px solid var(--color-gold); outline-offset: 3px; border-radius: 3px; }
+::selection { background: var(--color-gold); color: var(--color-ink); }
+
+.skip { position: absolute; left: var(--gutter); top: -5rem; background: var(--color-gold); color: var(--color-ink); padding: var(--space-xs) var(--space-md); z-index: 1; }
+.skip:focus { top: var(--space-sm); }
+.wrap { width: 100%; padding-inline: var(--gutter); max-width: 100rem; margin-inline: auto; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ── Text from Markdown ───────────────────────────────────────────────── */
+.prose { max-width: 66ch; min-width: 0; }
+.prose > * + * { margin-top: var(--space-md); }
+.prose > :is(h2, h3, h4) { font-size: var(--text-xl); line-height: 1.15; margin-top: var(--space-xl); }
+.prose > :is(h3, h4) { font-size: var(--text-lg); margin-top: var(--space-lg); }
+.prose > :first-child { margin-top: 0; }
+.prose > :is(h2, h3, h4) + * { margin-top: var(--space-sm); }
+.prose a:hover { color: var(--color-wine-3); text-decoration-thickness: 2px; }
+.prose a:active { color: var(--color-wine); }
+.prose strong { font-weight: 600; }
+.prose :is(ul, ol) { padding-left: 1.35em; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: var(--space-2xs); }
+.prose li::marker { color: var(--color-wine-3); }
+.prose blockquote { padding-left: var(--space-lg); border-left: 2px solid var(--color-ink); }
+.prose hr { border: 0; border-top: 2px solid var(--color-ink); margin-block: var(--space-xl); }
+.prose code { font-family: var(--font-mono); font-size: 0.9em; overflow-wrap: anywhere; }
+.prose pre { overflow-x: auto; padding: var(--space-md); background: var(--color-pink-2); font-size: var(--text-sm); }
+.prose pre code { font-size: 1em; overflow-wrap: normal; }
+.prose .table-scroll { overflow-x: auto; }
+.prose table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.prose :is(th, td) { padding: 0.55rem var(--space-md) 0.55rem 0; border-top: 1px solid var(--color-ink); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; border-top: 2px solid var(--color-ink); }
+.prose :is(iframe, video, audio) { max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
